@@ -296,6 +296,7 @@ a { color: var(--action-dark); }
   box-shadow: var(--shadow-lift);
 }
 .svc__body { display: flex; flex-direction: column; }
+.svc__body .pill { display: inline-flex; width: fit-content; align-self: start; }
 .svc__body h3 { font-size: clamp(1.5rem, 2.6vw, 2.15rem); margin-bottom: .85rem; text-wrap: balance; }
 .svc__body p { color: var(--slate); max-width: 46ch; }
 .svc__body .link-action { margin-top: .6rem; }
