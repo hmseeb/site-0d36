@@ -184,6 +184,7 @@ a { color: var(--action-dark); }
   .wordmark__text strong { font-size: .92rem; }
   .header-cta { padding-inline: 11px; font-size: .8rem; }
 }
+@media (max-width: 339px) { .site-header .wordmark__mark { display: none; } }
 
 /* ------------------------------------------------------------------- hero */
 .hero { padding: 18px 18px 0; }
