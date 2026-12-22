@@ -6,33 +6,34 @@
 
   var form = document.getElementById("estimate-form");
   var success = document.getElementById("form-success");
+  var returned = document.getElementById("form-return");
+  var fields = document.getElementById("form-fields");
+  var TIMEOUT_MS = 30000;
   var pageField = document.getElementById("page-field");
   var yearEl = document.getElementById("year");
 
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   if (pageField) pageField.value = window.location.href;
 
-  function showSuccess(scroll) {
+  function showSuccess() {
     if (!success) return;
     success.hidden = false;
+    if (returned) returned.hidden = true;
     if (form) form.hidden = true;
-    if (scroll) {
-      try {
-        success.scrollIntoView({ block: "center", behavior: "smooth" });
-      } catch (e) {
-        success.scrollIntoView();
-      }
-    }
+    success.scrollIntoView({ block: "center" });
+    success.focus({ preventScroll: true });
   }
 
-  /* Plain (no-JS) submissions come back with ?submitted=1 */
+  /* Plain (no-JS) submissions come back with ?submitted=1. The address alone
+     proves nothing, so the form stays and the wording is conditional. */
   try {
-    if (new URLSearchParams(window.location.search).get("submitted") === "1") {
-      showSuccess(true);
+    if (new URLSearchParams(window.location.search).get("submitted") === "1" && returned) {
+      returned.hidden = false;
+      returned.scrollIntoView({ block: "center" });
     }
   } catch (e) { /* ignore */ }
 
-  if (!form) return;
+  if (!form || !window.fetch || !window.FormData) return;
 
   var submitBtn = document.getElementById("form-submit");
   var errBox = document.getElementById("form-error");
@@ -46,10 +47,11 @@
   var errMsg = document.getElementById("err-msg");
 
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+  var PHONE_RE = /^(?:[\s()+.\-]*[0-9]){10,15}[\s().\-]*(?:(?:x|ext\.?)\s*[0-9]{1,6})?$/i;
 
-  function digits(value) {
-    return (value || "").replace(/[^0-9]/g, "");
-  }
+  /* Without this script a phone number is required; with it, phone or email will do. */
+  form.noValidate = true;
+  phoneInput.required = false;
 
   function setError(el, errEl, on) {
     if (errEl) errEl.hidden = !on;
@@ -71,13 +73,13 @@
 
     var phoneVal = phoneInput.value.trim();
     var emailVal = emailInput.value.trim();
-    var phoneOk = phoneVal !== "" && digits(phoneVal).length >= 7;
-    var emailOk = emailVal !== "" && EMAIL_RE.test(emailVal);
-    var contactOk = phoneOk || emailOk;
-    setError(phoneInput, null, !contactOk && phoneVal !== "");
-    setError(emailInput, null, !contactOk && emailVal !== "");
+    var phoneBad = phoneVal !== "" && !PHONE_RE.test(phoneVal);
+    var emailBad = emailVal !== "" && !EMAIL_RE.test(emailVal);
+    var contactOk = !phoneBad && !emailBad && (phoneVal !== "" || emailVal !== "");
+    setError(phoneInput, null, phoneBad);
+    setError(emailInput, null, emailBad);
     if (errContact) errContact.hidden = contactOk;
-    if (!contactOk) problems.push(phoneInput);
+    if (!contactOk) problems.push(emailBad && !phoneBad ? emailInput : phoneInput);
 
     var msgOk = msgInput.value.trim().length > 0;
     setError(msgInput, errMsg, !msgOk);
@@ -123,9 +125,16 @@
     submitBtn.disabled = true;
     submitBtn.setAttribute("aria-disabled", "true");
     submitBtn.textContent = "Sending…";
+    /* The entries are already read: lock them so an edit cannot be lost mid-send. */
+    if (fields) fields.disabled = true;
+
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller && setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
 
     function fail(message) {
+      clearTimeout(timer);
       sending = false;
+      if (fields) fields.disabled = false;
       submitBtn.disabled = false;
       submitBtn.removeAttribute("aria-disabled");
       submitBtn.textContent = originalLabel;
@@ -139,7 +148,8 @@
     fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
     })
       .then(function (response) {
         return response.json().then(
@@ -149,13 +159,14 @@
       })
       .then(function (result) {
         if (result.ok && result.data && result.data.ok === true) {
-          showSuccess(true);
+          clearTimeout(timer);
+          showSuccess();
         } else {
-          fail("We couldn’t send that just now. Please check your details and press the button again.");
+          fail("Sorry, we could not confirm that your request was sent. Your details are still here, so you can send it again.");
         }
       })
       .catch(function () {
-        fail("That didn’t go through — your connection may have dropped. Your details are still here; press the button again to retry.");
+        fail("Sorry, we could not confirm that your request was sent. Your details are still here, so you can send it again.");
       });
   });
 })();
