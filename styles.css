@@ -178,6 +178,13 @@ a { color: var(--action-dark); }
   .wordmark__text span { display: none; }
   .header-cta { padding: 11px 16px; font-size: .9rem; min-height: 44px; }
 }
+@media (max-width: 359px) {
+  .wordmark { gap: 7px; }
+  .wordmark__mark { width: 32px; height: 32px; border-radius: 10px; font-size: .78rem; }
+  .wordmark__text strong { font-size: .92rem; }
+  .header-cta { padding-inline: 11px; font-size: .8rem; }
+}
+@media (max-width: 339px) { .site-header .wordmark__mark { display: none; } }
 
 /* ------------------------------------------------------------------- hero */
 .hero { padding: 18px 18px 0; }
@@ -527,6 +534,9 @@ a { color: var(--action-dark); }
   padding: clamp(24px, 3.4vw, 42px);
   box-shadow: var(--shadow-lift);
 }
+.form__fields { border: 0; margin: 0; padding: 0; min-width: 0; }
+.form__fields:disabled { opacity: .65; }
+.form__return { margin-bottom: 1.2rem; padding: 12px 16px; border-radius: 12px; background: rgb(27 26 24 / .06); color: var(--ink); }
 .form__intro { font-size: .93rem; color: var(--muted); margin-bottom: 1.4rem; }
 .field { margin-bottom: 18px; }
 .field label {

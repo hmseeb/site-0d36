@@ -334,16 +334,17 @@
       </div>
 
       <div class="formcard">
-        <div class="form-success" id="form-success" role="status" hidden>
-          <h3>Thanks, your message was sent</h3>
-          <p>We&rsquo;ve got your details and we&rsquo;ll be in touch about your driveway or patio estimate.</p>
+        <div class="form-success" id="form-success" role="status" tabindex="-1" hidden>
+          <h3>Thanks, your request was received</h3>
         </div>
+        <p class="form__return" id="form-return" role="status" hidden>If you just sent the form, your request was received. There is no need to send it again.</p>
 
-        <form id="estimate-form" class="form" method="POST" action="https://vision.leadrai.com/api/forms/3ed1b38b0a987d3653defeacf2425a4a" novalidate>
+        <form id="estimate-form" class="form" method="POST" action="https://vision.leadrai.com/api/forms/3ed1b38b0a987d3653defeacf2425a4a">
           <input type="hidden" name="_form" value="Estimate request">
           <input type="hidden" name="_page" id="page-field" value="">
           <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
 
+          <fieldset class="form__fields" id="form-fields">
           <p class="form__intro">Fields marked with <span aria-hidden="true">*</span> are needed. Give us a phone number or an email &mdash; whichever you prefer.</p>
 
           <div class="field">
@@ -354,7 +355,10 @@
 
           <div class="field">
             <label for="f-phone">Phone</label>
-            <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" aria-describedby="err-contact">
+            <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" aria-describedby="err-contact" required
+                   pattern="(?:[\s\(\)\+\.\-]*[0-9]){10,15}[\s\(\)\.\-]*(?:(?:x|ext\.?)\s*[0-9]{1,6})?\s*"
+                   title="Enter a phone number with area code, like 573-555-0123">
+            <noscript><p class="hint">A phone number is needed to send this form.</p></noscript>
           </div>
 
           <div class="field">
@@ -369,6 +373,7 @@
             <p class="hint" id="hint-msg">Approximate length and width help us price it.</p>
             <p class="err" id="err-msg" hidden>Please tell us a little about the driveway or patio.</p>
           </div>
+          </fieldset>
 
           <button class="btn btn--action btn--block" type="submit" id="form-submit">Get a free estimate</button>
           <p class="form__error" id="form-error" role="alert" hidden></p>
